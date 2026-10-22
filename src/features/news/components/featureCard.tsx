@@ -20,6 +20,7 @@ export default function FeatureCard({ article }: { article: Article }) {
 						sizes="(max-width: 1024px) 100vw, 640px"
 						className="object-cover"
 						unoptimized
+						referrerPolicy="no-referrer"
 					/>
 				) : (
 					<div className="flex h-full items-center justify-center bg-ink-900">

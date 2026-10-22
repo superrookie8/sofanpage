@@ -33,6 +33,7 @@ function Thumbnail({
 					sizes="(max-width: 768px) 110px, 300px"
 					className="object-cover"
 					unoptimized
+					referrerPolicy="no-referrer"
 				/>
 			</div>
 		);
