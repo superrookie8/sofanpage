@@ -150,7 +150,7 @@ export default function Header() {
 					aria-label="메뉴 열기"
 					aria-expanded={menuOpen}
 					className={cn(
-						"ml-auto flex h-11 w-11 items-center justify-center rounded-[10px] lg:hidden",
+						"ml-auto flex h-11 w-11 items-center justify-center rounded-[10px]",
 						dark ? "text-white hover:bg-white/10" : "text-ink-700 hover:bg-ink-100"
 					)}
 				>
@@ -220,7 +220,7 @@ export default function Header() {
 				<div
 					ref={menuRef}
 					className={cn(
-						"absolute inset-x-0 top-full border-b shadow-raised lg:hidden",
+						"absolute inset-x-0 top-full border-b shadow-raised",
 						dark ? "bg-ink-900 border-ink-700" : "bg-white border-ink-200"
 					)}
 				>
@@ -253,6 +253,28 @@ export default function Header() {
 								</li>
 							);
 						})}
+						<li className="mt-2 border-t border-ink-200 pt-2">
+							<Link
+								href="/basketball-dictionary"
+								onClick={() => {
+									setMenuOpen(false);
+									track("nav_click", {
+										nav_item: "농구 사전",
+										nav_location: "drawer",
+									});
+								}}
+								aria-current={pathname === "/basketball-dictionary" ? "page" : undefined}
+								className={cn(
+									"flex min-h-[44px] items-center gap-3 rounded-[10px] px-2 text-[15px]",
+									pathname === "/basketball-dictionary"
+										? "font-bold text-brand-500"
+										: dark ? "font-medium text-ink-300" : "font-medium text-ink-700"
+								)}
+							>
+								<NavIcon name="diary" size={20} />
+								농구 사전
+							</Link>
+						</li>
 						{showMyPage && (
 							<li>
 								<Link
