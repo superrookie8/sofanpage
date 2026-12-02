@@ -59,6 +59,12 @@ class NaverPublicTests(unittest.TestCase):
             with self.assertRaises(NewsPageError):
                 validate_search_url(NEXT_V4.replace("/p/newssearch/4/api/tab/more", path), QUERY)
 
+    def test_minified_bootstrap_receiver(self):
+        document = fixture([article()]).replace("entry.bootstrap(", "r.bootstrap(", 1)
+        self.assertEqual(len(parse_news_page(document, QUERY)["candidates"]), 1)
+        with self.assertRaises(NewsPageError):
+            parse_news_page(fixture([article()]).replace("entry.bootstrap(", "bootstrap(", 1), QUERY)
+
     def test_fail_closed_wrong_scope_query_changed_structure(self):
         for payload in [fixture([], ssc="tab.blog.all"), fixture([], query="다른 검색"), '<a class="tit">not news</a>']:
             with self.assertRaises(NewsPageError):

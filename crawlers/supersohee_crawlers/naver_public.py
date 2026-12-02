@@ -11,7 +11,8 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
-_BOOTSTRAP = re.compile(r"entry\.bootstrap\(document\.getElementById\([^)]*\),\s*")
+# Naver minifies the receiver: `entry.bootstrap(` until 2026-11, `r.bootstrap(` from 2026-12.
+_BOOTSTRAP = re.compile(r"\b[A-Za-z_$][\w$]*\.bootstrap\(document\.getElementById\([^)]*\),\s*")
 # Naver versions the "more" endpoint (/3/ until 2026-09, /4/ from 2026-10); the schema is unchanged.
 _MORE_PATH = re.compile(r"/p/newssearch/[1-9][0-9]?/api/tab/more")
 _NEXT = re.compile(r'"url"\s*:\s*("https:(?:\\/|/){2}s\.search\.naver\.com[^"\n]*")')
