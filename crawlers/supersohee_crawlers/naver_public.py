@@ -134,7 +134,8 @@ def parse_news_page(payload: str | dict, expected_query: str, page_url: str | No
             if meta.get("ssc") != "tab.news.all" or meta.get("query") != expected_query:
                 continue
             matched += 1
-            for node in _walk(data.get("body")):
+            # Cards lived under "body" until 2026-12; since then under "data" (data.state.items).
+            for node in _walk(data.get("body") if "body" in data else data.get("data")):
                 if not all(k in node for k in ("title", "titleHref", "sourceProfile")):
                     continue
                 try:

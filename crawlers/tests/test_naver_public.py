@@ -65,6 +65,12 @@ class NaverPublicTests(unittest.TestCase):
         with self.assertRaises(NewsPageError):
             parse_news_page(fixture([article()]).replace("entry.bootstrap(", "bootstrap(", 1), QUERY)
 
+    def test_cards_under_data_state_items(self):
+        document = 'r.bootstrap(document.getElementById("synthetic"), ' + json.dumps({
+            "meta": {"query": QUERY, "ssc": "tab.news.all"}, "data": {"state": {"items": [article()]}}}) + ');'
+        result = parse_news_page(document, QUERY)
+        self.assertEqual([c["url"] for c in result["candidates"]], ["https://news.example.com/a"])
+
     def test_fail_closed_wrong_scope_query_changed_structure(self):
         for payload in [fixture([], ssc="tab.blog.all"), fixture([], query="다른 검색"), '<a class="tit">not news</a>']:
             with self.assertRaises(NewsPageError):
