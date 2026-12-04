@@ -106,3 +106,33 @@ export const TOTAL_KEYS: (keyof TotalStats)[] = [
 	"MIN", "FGM-A", "3PM-A", "FTM-A", "OFF", "DEF", "TOT",
 	"AST", "STL", "BLK", "TO", "PF", "PTS",
 ];
+
+/** 백엔드 /api/playerstat/games 의 경기별 기록 (WKBL 박스스코어 한 줄) */
+export interface GameLog {
+	id: string;
+	season: string;
+	gameType: string;
+	gameNo: number;
+	gameDate: string;
+	opponent: string;
+	home: boolean;
+	teamScore: number;
+	opponentScore: number;
+	result: "W" | "L" | "D" | null;
+	minutes: string;
+	twoPointMade: number;
+	twoPointAttempted: number;
+	threePointMade: number;
+	threePointAttempted: number;
+	freeThrowMade: number;
+	freeThrowAttempted: number;
+	offensiveRebounds: number;
+	defensiveRebounds: number;
+	totalRebounds: number;
+	assists: number;
+	steals: number;
+	blocks: number;
+	turnovers: number;
+	fouls: number;
+	points: number;
+}

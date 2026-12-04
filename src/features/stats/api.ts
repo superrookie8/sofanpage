@@ -1,5 +1,5 @@
 import clientAxiosService from "@/lib/client/http/axiosService";
-import type { PlayerStat, SeasonStats } from "./types";
+import type { GameLog, PlayerStat, SeasonStats } from "./types";
 
 function toSeasonStats(stat: PlayerStat): SeasonStats {
 	return {
@@ -43,4 +43,11 @@ function toSeasonStats(stat: PlayerStat): SeasonStats {
 export async function fetchSeasonStats(): Promise<SeasonStats[]> {
 	const response = await clientAxiosService.get<PlayerStat[]>("/api/stats");
 	return (response.data ?? []).map(toSeasonStats);
+}
+
+export async function fetchSeasonGames(season: string): Promise<GameLog[]> {
+	const response = await clientAxiosService.get<GameLog[]>("/api/stats/games", {
+		params: { season },
+	});
+	return response.data ?? [];
 }
