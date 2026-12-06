@@ -70,7 +70,13 @@ test("fetch uses a fixed host, bounded retry and no upstream error leakage", asy
     undefined,
     {
       fetcher: async (url, init) => {
-        assert.equal(new URL(String(url)).origin, "https://openapi.naver.com");
+        const requested = new URL(String(url));
+        assert.equal(requested.origin, "https://naverapihub.apigw.ntruss.com");
+        assert.equal(requested.pathname, "/search/v1/news");
+        assert.equal(requested.searchParams.get("sort"), "date");
+        const headers = init?.headers as Record<string, string>;
+        assert.equal(headers["X-NCP-APIGW-API-KEY-ID"], "fixture-id");
+        assert.equal(headers["X-NCP-APIGW-API-KEY"], "fixture-secret");
         assert.equal(init?.redirect, "error");
         calls++;
         return calls < 3

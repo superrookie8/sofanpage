@@ -203,20 +203,22 @@ export async function fetchSearchPage(
   const fetcher = deps.fetcher ?? fetch;
   const pause =
     deps.pause ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
-  const url = new URL("https://openapi.naver.com/v1/search/news.json");
+  // NAVER API HUB (Naver Cloud Platform) news search: https://api.ncloud-docs.com/docs/naver-api-hub-search-news
+  const url = new URL("https://naverapihub.apigw.ntruss.com/search/v1/news");
   url.search = new URLSearchParams({
     query: input.query,
     start: String(input.start),
     display: String(input.display),
-    sort: "sim",
+    sort: "date",
+    format: "json",
   }).toString();
   for (let attempt = 0; attempt < 3; attempt++) {
     signal?.throwIfAborted();
     try {
       const response = await fetcher(url, {
         headers: {
-          "X-Naver-Client-Id": credentials.id,
-          "X-Naver-Client-Secret": credentials.secret,
+          "X-NCP-APIGW-API-KEY-ID": credentials.id,
+          "X-NCP-APIGW-API-KEY": credentials.secret,
           "User-Agent": "SupersoheeAdminNews/1.0",
         },
         redirect: "error",
