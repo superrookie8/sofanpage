@@ -5,9 +5,35 @@ import StatCard from "@/shared/ui/primitives/statCard";
 import Button from "@/shared/ui/primitives/button";
 import { Skeleton } from "@/shared/ui/primitives/skeleton";
 import { ErrorState } from "@/shared/ui/primitives/states";
-import { useSeasonStatsQuery } from "../queries";
+import { usePostseasonGamesQuery, useSeasonStatsQuery } from "../queries";
 import { buildHighlights, sortSeasonsDesc } from "../highlights";
+import { buildSeasonStatsFromGames } from "../career";
+import { GAME_TYPE_OPTIONS, type GameType } from "../types";
 import StatsTable from "./statsTable";
+
+/** 플레이오프·챔피언결정전 표: 경기별 기록을 시즌별로 묶어 보여준다. */
+function PostseasonStatsTable({
+	gameType,
+	mode,
+}: {
+	gameType: Exclude<GameType, "01">;
+	mode: "average" | "total";
+}) {
+	const { data, isLoading, isError, refetch } = usePostseasonGamesQuery(gameType);
+	const stats = useMemo(() => buildSeasonStatsFromGames(data ?? []), [data]);
+	const label = GAME_TYPE_OPTIONS.find((option) => option.value === gameType)?.label;
+
+	if (isLoading) return <Skeleton className="h-[120px] rounded-md" />;
+	if (isError) return <ErrorState onRetry={() => refetch()} />;
+	if (stats.length === 0) {
+		return (
+			<p className="rounded-md border border-ink-200 bg-white px-3 py-6 text-center text-[13px] text-ink-500">
+				{label} 기록이 아직 없습니다.
+			</p>
+		);
+	}
+	return <StatsTable stats={stats} mode={mode} gameType={gameType} />;
+}
 
 /**
  * 홈의 "시즌 기록" 블록.
@@ -17,6 +43,7 @@ export default function SeasonStats() {
 	const { data, isLoading, isError, refetch } = useSeasonStatsQuery();
 	const [expanded, setExpanded] = useState(false);
 	const [mode, setMode] = useState<"average" | "total">("average");
+	const [gameType, setGameType] = useState<GameType>("01");
 
 	const summary = useMemo(() => buildHighlights(data ?? []), [data]);
 	const sorted = useMemo(() => sortSeasonsDesc(data ?? []), [data]);
@@ -66,17 +93,28 @@ export default function SeasonStats() {
 
 			{expanded && (
 				<div className="mt-4">
-					<SegmentedTabs
-						aria-label="기록 종류"
-						value={mode}
-						onChange={setMode}
-						options={[
-							{ value: "average", label: "Average" },
-							{ value: "total", label: "Total" },
-						]}
-						className="mb-3"
-					/>
-					<StatsTable stats={sorted} mode={mode} />
+					<div className="mb-3 flex flex-wrap items-center gap-2">
+						<SegmentedTabs
+							aria-label="경기 구분"
+							value={gameType}
+							onChange={setGameType}
+							options={GAME_TYPE_OPTIONS}
+						/>
+						<SegmentedTabs
+							aria-label="기록 종류"
+							value={mode}
+							onChange={setMode}
+							options={[
+								{ value: "average", label: "Average" },
+								{ value: "total", label: "Total" },
+							]}
+						/>
+					</div>
+					{gameType === "01" ? (
+						<StatsTable stats={sorted} mode={mode} />
+					) : (
+						<PostseasonStatsTable gameType={gameType} mode={mode} />
+					)}
 				</div>
 			)}
 		</div>

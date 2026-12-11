@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, useState } from "react";
-import type { SeasonStats, StatsTableRow } from "../types";
+import type { GameType, SeasonStats, StatsTableRow } from "../types";
 import { AVERAGE_KEYS, TOTAL_KEYS } from "../types";
 import { buildCareerStats } from "../career";
 import SeasonGameLog from "./seasonGameLog";
@@ -14,9 +14,11 @@ import SeasonGameLog from "./seasonGameLog";
 export default function StatsTable({
 	stats,
 	mode,
+	gameType = "01",
 }: {
 	stats: SeasonStats[];
 	mode: "average" | "total";
+	gameType?: GameType;
 }) {
 	const keys = (mode === "average" ? AVERAGE_KEYS : TOTAL_KEYS) as string[];
 	const career = buildCareerStats(stats);
@@ -57,7 +59,7 @@ export default function StatsTable({
 					{rows.map((stat) => {
 						const isCareer = stat.season === "통산";
 						const isOpen = !isCareer && openSeason === stat.season;
-						const panelId = `game-log-${mode}-${stat.season}`;
+						const panelId = `game-log-${gameType}-${mode}-${stat.season}`;
 						return (
 							<Fragment key={stat.season}>
 							<tr
@@ -112,7 +114,7 @@ export default function StatsTable({
 							{isOpen && (
 								<tr id={panelId} className="border-t border-ink-100 bg-ink-50">
 									<td colSpan={keys.length + 1} className="p-0">
-										<SeasonGameLog season={stat.season} />
+										<SeasonGameLog season={stat.season} gameType={gameType} />
 									</td>
 								</tr>
 							)}

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchSeasonGames, fetchSeasonStats } from "./api";
+import { fetchPostseasonGames, fetchSeasonGames, fetchSeasonStats } from "./api";
+import type { GameType } from "./types";
 
 export const useSeasonStatsQuery = () =>
 	useQuery({
@@ -8,9 +9,17 @@ export const useSeasonStatsQuery = () =>
 		staleTime: 1000 * 60 * 5,
 	});
 
-export const useSeasonGamesQuery = (season: string) =>
+export const useSeasonGamesQuery = (season: string, gameType: GameType = "01") =>
 	useQuery({
-		queryKey: ["stats", "games", season],
-		queryFn: () => fetchSeasonGames(season),
+		queryKey: ["stats", "games", gameType, season],
+		queryFn: () => fetchSeasonGames(season, gameType),
 		staleTime: 1000 * 60 * 5,
+	});
+
+export const usePostseasonGamesQuery = (gameType: Exclude<GameType, "01">, enabled = true) =>
+	useQuery({
+		queryKey: ["stats", "games", gameType, "all"],
+		queryFn: () => fetchPostseasonGames(gameType),
+		staleTime: 1000 * 60 * 5,
+		enabled,
 	});

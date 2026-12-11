@@ -107,6 +107,15 @@ export const TOTAL_KEYS: (keyof TotalStats)[] = [
 	"AST", "STL", "BLK", "TO", "PF", "PTS",
 ];
 
+/** WKBL game_type: 01 정규리그, 03 플레이오프, 04 챔피언결정전 */
+export type GameType = "01" | "03" | "04";
+
+export const GAME_TYPE_OPTIONS: ReadonlyArray<{ value: GameType; label: string }> = [
+	{ value: "01", label: "정규리그" },
+	{ value: "03", label: "플레이오프" },
+	{ value: "04", label: "챔피언결정전" },
+];
+
 /** 백엔드 /api/playerstat/games 의 경기별 기록 (WKBL 박스스코어 한 줄) */
 export interface GameLog {
 	id: string;

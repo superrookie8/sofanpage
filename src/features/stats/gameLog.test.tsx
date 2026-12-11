@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GameLogTable } from "./components/seasonGameLog";
 import StatsTable from "./components/statsTable";
 import type { GameLog, SeasonStats } from "./types";
+import { buildSeasonStatsFromGames } from "./career";
 
 // 2026-12-02 하나은행 67-73 BNK (WKBL 박스스코어)
 const hanaAway: GameLog = {
@@ -53,5 +54,32 @@ describe("game log", () => {
 		expect(html).toContain('aria-expanded="false"');
 		expect(html.match(/<button/g)).toHaveLength(1);
 		expect(html).toContain("통산");
+	});
+
+	it("groups postseason game logs into season rows, newest first", () => {
+		// 2024-2025 챔피언결정전 1·2차전 (WKBL 박스스코어)
+		const finals: GameLog[] = [
+			{ ...hanaAway, id: "2024-2025-04-1", season: "2024-2025", gameType: "04", gameNo: 1, gameDate: "2025-03-16",
+				opponent: "우리은행", teamScore: 53, opponentScore: 47, minutes: "33:57",
+				twoPointMade: 2, twoPointAttempted: 6, threePointMade: 0, threePointAttempted: 4,
+				freeThrowMade: 0, freeThrowAttempted: 0, offensiveRebounds: 0, defensiveRebounds: 4, totalRebounds: 4,
+				assists: 1, steals: 0, blocks: 0, turnovers: 0, fouls: 3, points: 4 },
+			{ ...hanaAway, id: "2024-2025-04-2", season: "2024-2025", gameType: "04", gameNo: 2, gameDate: "2025-03-18",
+				opponent: "우리은행", teamScore: 55, opponentScore: 49, minutes: "34:54",
+				twoPointMade: 2, twoPointAttempted: 6, threePointMade: 2, threePointAttempted: 3,
+				freeThrowMade: 1, freeThrowAttempted: 1, offensiveRebounds: 1, defensiveRebounds: 3, totalRebounds: 4,
+				assists: 1, steals: 1, blocks: 0, turnovers: 0, fouls: 4, points: 11 },
+			{ ...hanaAway, id: "2022-2023-04-1", season: "2022-2023", gameType: "04", gameNo: 1 },
+		];
+		const rows = buildSeasonStatsFromGames(finals);
+		expect(rows.map((row) => row.season)).toEqual(["2024-2025", "2022-2023"]);
+		expect(rows[0].average.G).toBe(2);
+		expect(rows[0].average.MPG).toBe("34:26");
+		expect(rows[0].average.PPG).toBe(7.5);
+		expect(rows[0].total.MIN).toBe("68:51");
+		expect(rows[0].total["FGM-A"]).toBe("6-19");
+		expect(rows[0].total["3PM-A"]).toBe("2-7");
+		expect(rows[0].total.PTS).toBe(15);
+		expect(rows[0].average["3P%"]).toBe(28.6);
 	});
 });

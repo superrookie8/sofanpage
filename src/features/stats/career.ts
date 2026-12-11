@@ -1,5 +1,6 @@
 import type {
 	AverageStats,
+	GameLog,
 	SeasonStats,
 	StatsTableRow,
 	TotalStats,
@@ -154,4 +155,79 @@ export function buildCareerStats(stats: SeasonStats[]): StatsTableRow | null {
 	};
 
 	return { season: "통산", average, total };
+}
+
+function ratio(made: number, attempted: number): number {
+	return attempted > 0 ? roundOne((made / attempted) * 100) : 0;
+}
+
+/**
+ * 경기별 기록을 시즌 행으로 묶는다(포스트시즌 표용, 최신 시즌 먼저).
+ * 포스트시즌은 시즌 기록 표가 따로 없어 WKBL 박스스코어 합계가 곧 공식 기록이다.
+ */
+export function buildSeasonStatsFromGames(games: GameLog[]): SeasonStats[] {
+	const bySeason = new Map<string, GameLog[]>();
+	for (const game of games) {
+		const list = bySeason.get(game.season) ?? [];
+		list.push(game);
+		bySeason.set(game.season, list);
+	}
+	return [...bySeason.entries()]
+		.sort(([a], [b]) => b.localeCompare(a))
+		.map(([season, list]) => {
+			const sum = (read: (game: GameLog) => number) =>
+				list.reduce((total, game) => total + read(game), 0);
+			const g = list.length;
+			const seconds = sum((game) => parseClock(game.minutes) ?? 0);
+			const twoMade = sum((game) => game.twoPointMade);
+			const twoAtt = sum((game) => game.twoPointAttempted);
+			const threeMade = sum((game) => game.threePointMade);
+			const threeAtt = sum((game) => game.threePointAttempted);
+			const ftMade = sum((game) => game.freeThrowMade);
+			const ftAtt = sum((game) => game.freeThrowAttempted);
+			const off = sum((game) => game.offensiveRebounds);
+			const def = sum((game) => game.defensiveRebounds);
+			const tot = sum((game) => game.totalRebounds);
+			const ast = sum((game) => game.assists);
+			const stl = sum((game) => game.steals);
+			const blk = sum((game) => game.blocks);
+			const to = sum((game) => game.turnovers);
+			const pf = sum((game) => game.fouls);
+			const pts = sum((game) => game.points);
+			const avg = (total: number) => roundOne(total / g);
+			return {
+				season,
+				average: {
+					G: g,
+					MPG: formatClock(seconds / g),
+					"2P%": ratio(twoMade, twoAtt),
+					"3P%": ratio(threeMade, threeAtt),
+					FT: ratio(ftMade, ftAtt),
+					OFF: avg(off),
+					DEF: avg(def),
+					TOT: avg(tot),
+					APG: avg(ast),
+					SPG: avg(stl),
+					BPG: avg(blk),
+					TO: avg(to),
+					PF: avg(pf),
+					PPG: avg(pts),
+				},
+				total: {
+					MIN: formatClock(seconds),
+					"FGM-A": `${twoMade + threeMade}-${twoAtt + threeAtt}`,
+					"3PM-A": `${threeMade}-${threeAtt}`,
+					"FTM-A": `${ftMade}-${ftAtt}`,
+					OFF: off,
+					DEF: def,
+					TOT: tot,
+					AST: ast,
+					STL: stl,
+					BLK: blk,
+					TO: to,
+					PF: pf,
+					PTS: pts,
+				},
+			};
+		});
 }

@@ -1,7 +1,7 @@
 "use client";
 import { Skeleton } from "@/shared/ui/primitives/skeleton";
 import { useSeasonGamesQuery } from "../queries";
-import type { GameLog } from "../types";
+import type { GameLog, GameType } from "../types";
 
 const COLUMNS = [
 	"DATE", "OPP", "RESULT", "MIN", "PTS", "2PM-A", "3PM-A", "FTM-A",
@@ -87,8 +87,14 @@ export function GameLogTable({ season, games }: { season: string; games: GameLog
 }
 
 /** 시즌 행을 펼쳤을 때 그 시즌의 경기별 기록을 불러와 보여준다. */
-export default function SeasonGameLog({ season }: { season: string }) {
-	const { data, isLoading, isError, refetch } = useSeasonGamesQuery(season);
+export default function SeasonGameLog({
+	season,
+	gameType = "01",
+}: {
+	season: string;
+	gameType?: GameType;
+}) {
+	const { data, isLoading, isError, refetch } = useSeasonGamesQuery(season, gameType);
 
 	if (isLoading) {
 		return (

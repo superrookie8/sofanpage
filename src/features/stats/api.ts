@@ -1,5 +1,5 @@
 import clientAxiosService from "@/lib/client/http/axiosService";
-import type { GameLog, PlayerStat, SeasonStats } from "./types";
+import type { GameLog, GameType, PlayerStat, SeasonStats } from "./types";
 
 function toSeasonStats(stat: PlayerStat): SeasonStats {
 	return {
@@ -45,9 +45,20 @@ export async function fetchSeasonStats(): Promise<SeasonStats[]> {
 	return (response.data ?? []).map(toSeasonStats);
 }
 
-export async function fetchSeasonGames(season: string): Promise<GameLog[]> {
+export async function fetchSeasonGames(
+	season: string,
+	gameType: GameType = "01"
+): Promise<GameLog[]> {
 	const response = await clientAxiosService.get<GameLog[]>("/api/stats/games", {
-		params: { season },
+		params: { season, gameType },
+	});
+	return response.data ?? [];
+}
+
+/** 포스트시즌(03 플레이오프, 04 챔피언결정전)은 경기 수가 적어 전 시즌을 한 번에 받는다. */
+export async function fetchPostseasonGames(gameType: Exclude<GameType, "01">): Promise<GameLog[]> {
+	const response = await clientAxiosService.get<GameLog[]>("/api/stats/games", {
+		params: { gameType },
 	});
 	return response.data ?? [];
 }
