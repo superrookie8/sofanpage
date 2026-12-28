@@ -11,6 +11,13 @@ import {
 } from "./authCallbacks";
 import { exchangeIdentity as exchangeIdentityRequest } from "./googleExchange";
 
+/**
+ * 로그인 유지 기간 15일. 홈 화면에 추가해 앱처럼 쓰는 사용자가 매일 다시
+ * 로그인하지 않도록 한다. backend `jwt.expiration`과 같은 값이어야 한다.
+ * 백엔드 토큰은 로그인 시각 기준으로 만료되므로 실제 유지 기간은 로그인 후 15일이다.
+ */
+export const SESSION_MAX_AGE_SECONDS = 15 * 24 * 60 * 60;
+
 export function createAuthOptions(
 	environment: AuthEnvironment,
 	exchangeIdentity: GoogleIdentityExchange = (provider, idToken) =>
@@ -53,7 +60,7 @@ export function createAuthOptions(
 		},
 		session: {
 			strategy: "jwt",
-			maxAge: 24 * 60 * 60,
+			maxAge: SESSION_MAX_AGE_SECONDS,
 		},
 		secret: environment.nextAuthSecret,
 		cookies: {
@@ -67,7 +74,7 @@ export function createAuthOptions(
 					sameSite: "lax",
 					path: "/",
 					secure: process.env.NODE_ENV === "production",
-					maxAge: 24 * 60 * 60,
+					maxAge: SESSION_MAX_AGE_SECONDS,
 				},
 			},
 		},
